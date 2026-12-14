@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090a12" />
+    <title>Star Hub — your space on the web</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #090a12;
+        --panel: rgba(20, 21, 33, 0.78);
+        --panel-solid: #141521;
+        --line: rgba(255, 255, 255, 0.08);
+        --muted: #898ba0;
+        --text: #f4f3fb;
+        --accent-red: #f05a67;
+        --cyan: #75e1e9;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        overflow-x: hidden;
+        background:
+          radial-gradient(ellipse at 68% 7%, rgba(164, 42, 58, 0.18), transparent 34rem),
+          radial-gradient(ellipse at 17% 84%, rgba(54, 117, 153, 0.11), transparent 30rem),
+          var(--bg);
+        color: var(--text);
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        letter-spacing: -0.015em;
+      }
+
+      button, input { font: inherit; }
+      button { color: inherit; }
+      .app { display: flex; min-height: 100vh; }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        z-index: 4;
+        display: flex;
+        width: 236px;
+        flex-direction: column;
+        padding: 27px 16px 18px;
+        border-right: 1px solid var(--line);
+        background: rgba(10, 11, 18, 0.78);
+        backdrop-filter: blur(20px);
+      }
+
+      .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px; }
+      .brand-mark {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid rgba(255, 154, 165, 0.34);
+        border-radius: 12px;
+        background: linear-gradient(145deg, rgba(240, 90, 103, 0.28), rgba(117, 225, 233, 0.13));
+        color: #ffd1d5;
+        box-shadow: 0 0 24px rgba(240, 90, 103, 0.19);
+      }
+      .brand-name { font-size: 15px; font-weight: 720; letter-spacing: -0.04em; }
+      .brand-name span { color: #ffabb4; }
+      .side-label {
+        margin: 35px 10px 12px;
+        color: #696b7f;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: 0.15em;
+        text-transform: uppercase;
+      }
+      .nav-list { display: grid; gap: 5px; }
+      .nav-link {
+        display: flex;
+        min-height: 42px;
+        align-items: center;
+        gap: 12px;
+        padding: 0 12px;
+        border: 1px solid transparent;
+        border-radius: 11px;
+        background: transparent;
+        color: #9293a6;
+        cursor: pointer;
+        font-size: 13px;
+        text-align: left;
+        transition: .18s ease;
+      }
+      .nav-link:hover { background: rgba(255,255,255,.04); color: var(--text); }
+      .nav-link.active {
+        border-color: rgba(240, 90, 103, 0.14);
+        background: linear-gradient(90deg, rgba(240, 90, 103, .14), rgba(240, 90, 103, .035));
+        color: #ffd1d5;
+      }
+      .nav-link svg { width: 17px; height: 17px; flex: 0 0 auto; }
+      .sidebar-bottom { margin-top: auto; }
+      .pro-card {
+        padding: 15px 14px;
+        border: 1px solid rgba(240, 90, 103, .17);
+        border-radius: 14px;
+        background: linear-gradient(145deg, rgba(141, 45, 59, .18), rgba(255,255,255,.025));
+      }
+      .pro-card .tiny-orbit { color: #ffadb6; }
+      .pro-card strong { display: block; margin-top: 9px; font-size: 12px; }
+      .pro-card p { margin: 5px 0 12px; color: var(--muted); font-size: 11px; line-height: 1.55; }
+      .pro-card button {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid rgba(255,255,255,.1);
+        border-radius: 8px;
+        background: rgba(255,255,255,.06);
+        color: #ffdadd;
+        cursor: pointer;
+        font-size: 11px;
+      }
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 18px;
+        padding: 13px 5px 0;
+        border-top: 1px solid var(--line);
+      }
+      .avatar {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 1px solid rgba(255,255,255,.14);
+        border-radius: 50%;
+        background: linear-gradient(145deg,#8b3946,#283c51);
+        color: #fff0f1;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .profile-name { font-size: 11px; font-weight: 650; }
+      .profile-tier { margin-top: 3px; color: #77798c; font-size: 10px; }
+
+      main { width: calc(100% - 236px); margin-left: 236px; }
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        height: 72px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 42px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(9, 10, 18, .73);
+        backdrop-filter: blur(18px);
+      }
+      .breadcrumb { color: #7e8093; font-size: 12px; }
+      .breadcrumb strong { color: #deddeb; font-weight: 560; }
+      .top-actions { display: flex; align-items: center; gap: 12px; }
+      .status { display: flex; align-items: center; gap: 7px; color: #9c9eae; font-size: 11px; }
+      .status-dot { width: 6px; height: 6px; border-radius: 50%; background: #71d7a8; box-shadow: 0 0 10px #71d7a8; }
+      .icon-button {
+        display: grid;
+        width: 34px;
+        height: 34px;
+        place-items: center;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: rgba(255,255,255,.025);
+        color: #a9aabd;
+        cursor: pointer;
+      }
+      .icon-button:hover { border-color: rgba(240,90,103,.4); color: white; }
+      .icon-button svg { width: 16px; height: 16px; }
+
+      .content { width: min(1120px, 100%); margin: 0 auto; padding: 34px 42px 50px; }
+      .browser {
+        overflow: hidden;
+        border: 1px solid rgba(255,255,255,.11);
+        border-radius: 15px;
+        background: rgba(16, 17, 26, .86);
+        box-shadow: 0 20px 70px rgba(0,0,0,.25), 0 0 45px rgba(155,48,63,.1);
+      }
+      .browser-tabs {
+        display: flex;
+        height: 43px;
+        align-items: end;
+        gap: 6px;
+        padding: 0 12px;
+        border-bottom: 1px solid var(--line);
+        background: rgba(255,255,255,.018);
+      }
+      .tab {
+        display: flex;
+        min-width: 160px;
+        max-width: 230px;
+        height: 35px;
+        align-items: center;
+        gap: 9px;
+        padding: 0 11px;
+        border: 1px solid var(--line);
+        border-bottom-color: #171824;
+        border-radius: 9px 9px 0 0;
+        background: #171824;
+        color: #c9c8d6;
+        font-size: 11px;
+        cursor: pointer;
+      }
+      .tab.active { border-color: rgba(255,255,255,.1); border-bottom-color: #171824; background: #171824; }
+      .tab .tab-close { margin-left: auto; padding: 0 2px; border: 0; background: transparent; color: #9294a6; cursor: pointer; }
+      .tab .tab-close:hover { color: #fff; }
+      .tab-icon { color: #ffadb6; }
+      .new-tab {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        place-items: center;
+        margin-bottom: 3px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #8d8fa1;
+        cursor: pointer;
+      }
+      .new-tab:hover { background: rgba(255,255,255,.07); color: white; }
+      .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px 13px; }
+      .browser-control {
+        display: grid;
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
+        place-items: center;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #7e8093;
+        cursor: pointer;
+      }
+      .browser-control:hover { background: rgba(255,255,255,.06); color: #d6d5e0; }
+      .browser-control svg { width: 15px; height: 15px; }
+      .address-wrap {
+        display: flex;
+        height: 34px;
+        flex: 1;
+        align-items: center;
+        gap: 9px;
+        padding: 0 11px;
+        border: 1px solid rgba(255,255,255,.07);
+        border-radius: 9px;
+        background: rgba(7, 8, 14, .55);
+        color: #737587;
+        transition: border-color .2s, box-shadow .2s;
+      }
+      .address-wrap:focus-within { border-color: rgba(240,90,103,.6); box-shadow: 0 0 0 3px rgba(240,90,103,.1); }
+      .address-wrap svg { width: 14px; height: 14px; flex: 0 0 auto; color: #73cfae; }
+      .address-wrap input { width: 100%; border: 0; outline: 0; background: transparent; color: #cbcbd8; font-size: 11px; }
+      .address-wrap input::placeholder { color: #666879; }
+      .toolbar .icon-button { width: 29px; height: 29px; border: 0; background: transparent; }
+      .browser-content {
+        min-height: 250px;
+        padding: 27px 30px 25px;
+        background:
+          radial-gradient(ellipse at 70% 8%, rgba(150, 48, 65, .12), transparent 24rem),
+          linear-gradient(180deg, rgba(255,255,255,.008), transparent);
+      }
+      .browser-content.browsing { height: min(68vh, 620px); min-height: 420px; padding: 0; }
+      .browser-content.browsing .browser-greeting,
+      .browser-content.browsing .browser-empty { display: none; }
+      #browser-frame { display: none; width: 100%; height: 100%; min-height: 420px; border: 0; background: #fff; }
+      .browser-content.browsing #browser-frame { display: block; }
+      .browser-content.library { min-height: 300px; }
+      .browser-content.library .browser-greeting,
+      .browser-content.library .browser-empty,
+      .browser-content.library #browser-frame { display: none; }
+      .browser-content.fallback { min-height: 300px; display: grid; place-items: center; padding: 28px; }
+      .browser-content.fallback .browser-greeting,
+      .browser-content.fallback .browser-empty,
+      .browser-content.fallback #browser-frame { display: none; }
+      .browser-fallback { max-width: 440px; text-align: center; }
+      .browser-fallback[hidden] { display: none; }
+      .browser-fallback h2 { margin: 0; font-size: 17px; }
+      .browser-fallback p { margin: 8px 0 16px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+      .browser-fallback button { padding: 9px 14px; border: 1px solid rgba(240,90,103,.35); border-radius: 9px; background: rgba(240,90,103,.14); color: #ffd1d5; cursor: pointer; }
+      .browser-fallback button:hover { background: rgba(240,90,103,.23); }
+      .browser-library { max-width: 760px; margin: 0 auto; }
+      .library-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+      .library-heading h2 { margin: 0; font-size: 16px; }
+      .library-heading p { margin: 5px 0 0; color: var(--muted); font-size: 11px; }
+      .library-list { display: grid; gap: 7px; }
+      .library-item { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 9px; background: rgba(255,255,255,.035); text-align: left; cursor: pointer; }
+      .library-item:hover { border-color: rgba(240,90,103,.35); background: rgba(240,90,103,.08); }
+      .library-item-copy { display: grid; min-width: 0; gap: 3px; }
+      .library-item-copy strong, .library-item-copy span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .library-item-copy strong { font-size: 11px; font-weight: 600; }
+      .library-item-copy span { color: var(--muted); font-size: 9px; }
+      .browser-greeting { display: flex; align-items: center; justify-content: space-between; gap: 15px; }
+      .browser-greeting h2 { margin: 0; font-size: 14px; font-weight: 630; letter-spacing: -.025em; }
+      .browser-greeting p { margin: 5px 0 0; color: #7f8194; font-size: 11px; }
+      .browser-greeting .clock { color: #aaaabd; font-variant-numeric: tabular-nums; font-size: 11px; }
+      .browser-empty { display: grid; min-height: 175px; place-content: center; justify-items: center; text-align: center; }
+      .planet {
+        position: relative;
+        display: grid;
+        width: 54px;
+        height: 54px;
+        place-items: center;
+        margin-bottom: 12px;
+        border: 1px solid rgba(255,147,158,.38);
+        border-radius: 50%;
+        background: radial-gradient(circle at 34% 30%, #ffd1d5 0, #bd5361 22%, #3b202b 70%);
+        box-shadow: 0 0 34px rgba(240,90,103,.2);
+        color: #fff;
+      }
+      .planet:after { position: absolute; width: 72px; height: 20px; border: 1px solid rgba(176,216,255,.6); border-radius: 50%; content: ""; transform: rotate(-24deg); }
+      .browser-empty strong { font-size: 12px; font-weight: 610; }
+      .browser-empty p { max-width: 280px; margin: 5px 0 0; color: #77798c; font-size: 10px; line-height: 1.5; }
+      .browser-note { display: flex; align-items: center; gap: 7px; margin-top: 5px; color: #666879; font-size: 9px; }
+      .browser-note svg { width: 12px; height: 12px; }
+
+      .hero {
+        position: relative;
+        display: flex;
+        min-height: 210px;
+        align-items: center;
+        justify-content: space-between;
+        overflow: hidden;
+        margin-top: 27px;
+        padding: 29px 35px;
+        border: 1px solid rgba(255, 139, 151, .2);
+        border-radius: 17px;
+        background:
+          radial-gradient(ellipse at 84% 53%, rgba(148, 42, 59, .3), transparent 25rem),
+          linear-gradient(108deg, rgba(29, 22, 29, .98), rgba(18, 22, 35, .9) 60%, rgba(20, 24, 37, .82));
+      }
+      .hero:before, .hero:after { position: absolute; border: 1px solid rgba(255,166,174,.12); border-radius: 50%; content: ""; pointer-events: none; }
+      .hero:before { width: 330px; height: 110px; right: 4%; top: 32px; transform: rotate(-19deg); }
+      .hero:after { width: 395px; height: 142px; right: 1%; top: 14px; transform: rotate(-19deg); }
+      .hero-copy { position: relative; z-index: 1; max-width: 440px; }
+      .eyebrow { display: flex; align-items: center; gap: 7px; color: #ff9ea8; font-size: 9px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+      .eyebrow svg { width: 13px; height: 13px; }
+      .hero h1 { margin: 12px 0 8px; font-size: clamp(24px, 3vw, 33px); font-weight: 680; letter-spacing: -.055em; line-height: 1.12; }
+      .hero h1 span { color: #ff9da7; }
+      .hero-copy p { margin: 0; color: #a3a2b5; font-size: 12px; line-height: 1.6; }
+      .hero-art { position: relative; z-index: 1; display: grid; width: 146px; height: 130px; flex: 0 0 146px; place-items: center; margin-right: 20px; }
+      .hero-planet {
+        position: relative;
+        width: 95px;
+        height: 95px;
+        border: 1px solid rgba(255,198,202,.55);
+        border-radius: 50%;
+        background:
+          radial-gradient(circle at 35% 27%, #ffe0e2 0, #df8790 7%, #a34a58 25%, #512b38 57%, #221820 75%);
+        box-shadow: inset -12px -10px 28px rgba(0,0,0,.55), 0 0 35px rgba(240,90,103,.25);
+      }
+      .hero-planet:after { position: absolute; inset: 29px -26px; border: 1px solid rgba(181,226,255,.73); border-radius: 50%; content: ""; transform: rotate(-24deg); box-shadow: 0 0 14px rgba(130,206,244,.14); }
+      .hero-star { position: absolute; color: #ffc9ce; font-size: 10px; }
+      .hero-star.one { top: 13px; right: 12px; }
+      .hero-star.two { bottom: 17px; left: 3px; font-size: 7px; }
+
+      .section-head { display: flex; align-items: end; justify-content: space-between; margin: 27px 1px 14px; }
+      .section-head h2 { margin: 0; font-size: 14px; font-weight: 650; }
+      .section-head p { margin: 5px 0 0; color: #77798c; font-size: 10px; }
+      .text-button { padding: 5px 0; border: 0; background: transparent; color: #ff9ea8; cursor: pointer; font-size: 10px; }
+      .text-button:hover { color: #ffd1d5; }
+      .sites { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+      .site-card {
+        display: flex;
+        min-height: 95px;
+        align-items: center;
+        gap: 12px;
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: rgba(20, 21, 33, .55);
+        cursor: pointer;
+        text-align: left;
+        transition: transform .18s, border-color .18s, background .18s;
+      }
+      .site-card:hover { transform: translateY(-2px); border-color: rgba(240,90,103,.32); background: rgba(38,27,34,.82); }
+      .site-icon { display: grid; width: 39px; height: 39px; flex: 0 0 auto; place-items: center; border: 1px solid rgba(255,255,255,.08); border-radius: 11px; background: rgba(255,255,255,.05); color: #ffc0c7; }
+      .site-icon svg { width: 18px; height: 18px; }
+      .site-meta { min-width: 0; }
+      .site-meta strong { display: block; overflow: hidden; color: #e7e6ef; font-size: 11px; font-weight: 610; text-overflow: ellipsis; white-space: nowrap; }
+      .site-meta span { display: block; overflow: hidden; margin-top: 5px; color: #76788b; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+      .lower-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; margin-top: 26px; }
+      .info-card { min-height: 126px; padding: 17px 19px; border: 1px solid var(--line); border-radius: 13px; background: rgba(19,20,31,.54); }
+      .info-heading { display: flex; align-items: center; justify-content: space-between; }
+      .info-heading h3 { margin: 0; color: #dedde8; font-size: 11px; font-weight: 620; }
+      .info-heading .subtle-icon { color: #8d8fa2; }
+      .history-empty { display: flex; align-items: center; gap: 11px; margin-top: 20px; color: #77798c; font-size: 10px; }
+      .history-empty svg { width: 17px; height: 17px; color: #8a8ca0; }
+      .weather-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+      .weather-icon { color: #ffadb6; }
+      .weather-icon svg { width: 26px; height: 26px; }
+      .weather-temp { font-size: 23px; font-weight: 540; letter-spacing: -.05em; }
+      .weather-desc { margin-left: 1px; color: #85879a; font-size: 10px; }
+      .weather-location { margin-left: auto; color: #8c8ea0; font-size: 10px; }
+      footer { display: flex; justify-content: space-between; margin-top: 27px; color: #595b6d; font-size: 9px; }
+      footer .footer-links { display: flex; gap: 17px; }
+      footer a { color: inherit; text-decoration: none; }
+      footer a:hover { color: #ff9ea8; }
+      .toast {
+        position: fixed;
+        z-index: 10;
+        right: 24px;
+        bottom: 22px;
+        max-width: min(390px, calc(100vw - 32px));
+        padding: 11px 15px;
+        transform: translateY(10px);
+        border: 1px solid rgba(240,90,103,.3);
+        border-radius: 10px;
+        background: #1b1a2a;
+        box-shadow: 0 10px 30px rgba(0,0,0,.35);
+        color: #e8e4f6;
+        font-size: 11px;
+        opacity: 0;
+        pointer-events: none;
+        transition: .2s ease;
+      }
+      .toast.show { transform: translateY(0); opacity: 1; }
+
+      @media (max-width: 960px) {
+        .sidebar { width: 68px; padding-inline: 10px; }
+        .brand { justify-content: center; padding: 0; }
+        .brand-name, .side-label, .nav-link .nav-text, .pro-card, .profile-copy { display: none; }
+        .nav-list { margin-top: 35px; }
+        .nav-link { justify-content: center; padding: 0; }
+        .nav-link svg { width: 18px; height: 18px; }
+        .profile { justify-content: center; padding-inline: 0; }
+        main { width: calc(100% - 68px); margin-left: 68px; }
+        .topbar { padding-inline: 27px; }
+        .content { padding-inline: 27px; }
+        .sites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 600px) {
+        .topbar { height: 60px; padding-inline: 16px; }
+        .breadcrumb { font-size: 10px; }
+        .status { display: none; }
+        .content { padding: 20px 14px 32px; }
+        .browser-tabs { height: 39px; }
+        .tab { min-width: 145px; }
+        .toolbar { gap: 3px; padding: 8px 7px; }
+        .browser-control { width: 25px; }
+        .toolbar .icon-button { display: none; }
+        .browser-content { min-height: 220px; padding: 21px 17px; }
+        .hero { min-height: 190px; margin-top: 19px; padding: 24px 21px; }
+        .hero-art { width: 90px; height: 95px; flex-basis: 90px; margin: 0 5px 0 0; transform: scale(.75); }
+        .hero h1 { font-size: 25px; }
+        .hero-copy p { max-width: 265px; font-size: 11px; }
+        .sites { gap: 8px; }
+        .site-card { min-height: 76px; gap: 9px; padding: 10px; }
+        .site-icon { width: 34px; height: 34px; }
+        .site-meta strong { font-size: 10px; }
+        .site-meta span { font-size: 8px; }
+        .lower-grid { grid-template-columns: 1fr; gap: 9px; margin-top: 19px; }
+        .info-card { min-height: 110px; }
+        footer { gap: 14px; flex-direction: column; }
+      }
+      @media (max-width: 390px) {
+        .hero-art { display: none; }
+        .address-wrap input { font-size: 10px; }
+        .sites { grid-template-columns: 1fr 1fr; }
+      }
+
+      body {
+        background-color: #070b14;
+        background-image:
+          radial-gradient(ellipse at 48% -14%, rgba(52, 83, 123, .34), transparent 43rem),
+          radial-gradient(ellipse at 91% 40%, rgba(156, 42, 59, .18), transparent 34rem),
+          radial-gradient(ellipse at 13% 74%, rgba(39, 67, 103, .23), transparent 32rem),
+          linear-gradient(160deg, #090e19, #070a12 72%);
+      }
+      body::before {
+        position: fixed;
+        z-index: 0;
+        inset: 0;
+        background-image:
+          radial-gradient(1px 1px at 8% 18%, #dce8ff88 98%, transparent),
+          radial-gradient(1px 1px at 21% 74%, #b8c9e977 98%, transparent),
+          radial-gradient(1.5px 1.5px at 34% 39%, #ffe1e355 98%, transparent),
+          radial-gradient(1px 1px at 58% 17%, #dce8ff77 98%, transparent),
+          radial-gradient(1px 1px at 72% 67%, #c5d5ff66 98%, transparent),
+          radial-gradient(1.5px 1.5px at 88% 28%, #ffc7ce66 98%, transparent);
+        background-size: 510px 380px;
+        content: "";
+        opacity: .48;
+        pointer-events: none;
+      }
+      .app { position: relative; z-index: 1; }
+      .sidebar {
+        position: fixed;
+        inset: auto auto 15px 50%;
+        z-index: 8;
+        width: max-content;
+        max-width: calc(100vw - 24px);
+        height: 70px;
+        flex-direction: row;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        transform: translateX(-50%);
+        border: 1px solid rgba(235, 241, 255, .18);
+        border-radius: 20px;
+        background: rgba(22, 27, 40, .78);
+        box-shadow: 0 18px 55px rgba(0,0,0,.4), inset 0 1px rgba(255,255,255,.09);
+        backdrop-filter: blur(24px) saturate(140%);
+      }
+      .brand { padding: 0 9px 0 2px; border-right: 1px solid rgba(255,255,255,.12); }
+      .brand-name, .side-label, .pro-card, .profile { display: none; }
+      .nav-list { display: flex; gap: 3px; margin: 0; }
+      .nav-link {
+        width: 52px;
+        min-height: 52px;
+        flex-direction: column;
+        justify-content: center;
+        gap: 3px;
+        padding: 4px 2px;
+        border-radius: 12px;
+        font-size: 9px;
+      }
+      .nav-link svg { width: 18px; height: 18px; }
+      .nav-link .nav-text { display: block; }
+      main { width: 100%; margin: 0; }
+      .topbar {
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 7;
+        height: 38px;
+        padding: 0 20px;
+        border-bottom-color: rgba(255,255,255,.1);
+        background: rgba(10, 14, 23, .76);
+        box-shadow: 0 5px 22px rgba(0,0,0,.14);
+        backdrop-filter: blur(20px);
+      }
+      .breadcrumb { color: #b7c1d5; font-size: 11px; }
+      .breadcrumb strong { color: #f3f5fa; }
+      .status { font-size: 10px; }
+      .top-actions { gap: 8px; }
+      .top-actions .icon-button { width: 28px; height: 28px; border: 0; background: transparent; }
+      .content { width: min(1320px, 100%); padding: 61px 42px 115px; }
+      .browser {
+        max-width: 1050px;
+        margin: 0 auto;
+        border-color: rgba(231,239,255,.18);
+        border-radius: 14px;
+        background: rgba(14, 19, 30, .84);
+        box-shadow: 0 24px 80px rgba(0,0,0,.35), 0 0 60px rgba(44,79,126,.13);
+        backdrop-filter: blur(18px);
+      }
+      .browser-tabs { background: rgba(255,255,255,.025); }
+      .tab { background: #1a2030; border-bottom-color: #1a2030; }
+      .toolbar { background: rgba(255,255,255,.018); }
+      .browser-content {
+        min-height: 270px;
+        background:
+          radial-gradient(ellipse at 50% 0, rgba(47, 74, 112, .16), transparent 27rem),
+          linear-gradient(180deg, rgba(255,255,255,.015), transparent);
+      }
+      .browser-content.browsing { height: min(60vh, 590px); min-height: 390px; }
+      #browser-frame { min-height: 390px; }
+      .hero {
+        max-width: 1050px;
+        min-height: 196px;
+        margin: 24px auto 0;
+        padding: 28px 34px;
+        border-color: rgba(235,241,255,.15);
+        background:
+          radial-gradient(ellipse at 83% 53%, rgba(145, 44, 60, .24), transparent 25rem),
+          linear-gradient(110deg, rgba(17,25,40,.94), rgba(15,21,34,.84) 63%, rgba(23,26,38,.78));
+        box-shadow: inset 0 1px rgba(255,255,255,.04), 0 18px 55px rgba(0,0,0,.16);
+      }
+      .sites { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .site-card, .info-card {
+        border-color: rgba(235,241,255,.12);
+        background: rgba(20, 26, 39, .66);
+        box-shadow: inset 0 1px rgba(255,255,255,.035), 0 10px 28px rgba(0,0,0,.11);
+        backdrop-filter: blur(12px);
+      }
+      .site-card:hover { background: rgba(34, 39, 53, .82); }
+      .site-icon { background: rgba(255,255,255,.055); }
+      .lower-grid { max-width: 1050px; margin: 23px auto 0; }
+      footer { max-width: 1050px; margin: 23px auto 0; color: #8993a6; }
+      .avatar { background: linear-gradient(145deg,#8b3946,#283c51); color: #fff0f1; }
+      .hero { border-radius: 18px; }
+      .toast { background: rgba(24, 29, 42, .96); backdrop-filter: blur(18px); }
+      @media (max-width: 960px) {
+        .sidebar {
+          width: max-content;
+          padding-inline: 9px;
+        }
+        .brand { justify-content: center; padding: 0 7px 0 0; }
+        .nav-list { margin: 0; }
+        .nav-link { width: 48px; min-height: 50px; padding: 4px 2px; }
+        .nav-link .nav-text { display: block; }
+        main { width: 100%; margin: 0; }
+        .topbar { padding-inline: 20px; }
+        .content { padding-inline: 28px; }
+        .sites { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      @media (max-width: 600px) {
+        .sidebar { bottom: 9px; height: 62px; gap: 4px; padding: 5px 7px; border-radius: 16px; }
+        .brand { padding-right: 5px; }
+        .brand-mark { width: 30px; height: 30px; }
+        .nav-list { gap: 1px; }
+        .nav-link { width: 43px; min-height: 48px; font-size: 8px; }
+        .nav-link svg { width: 16px; height: 16px; }
+        .topbar { height: 36px; padding-inline: 12px; }
+        .topbar .icon-button { width: 25px; height: 25px; }
+        .content { padding: 51px 13px 91px; }
+        .browser-content.browsing { min-height: 360px; }
+        #browser-frame { min-height: 360px; }
+        .hero { min-height: 178px; margin-top: 17px; padding: 22px 18px; }
+        .hero h1 { font-size: 24px; }
+        .hero-art { margin-right: 0; transform: scale(.78); }
+        .lower-grid { margin-top: 17px; }
+        footer { margin-top: 18px; }
+      }
+      @media (max-width: 390px) {
+        .status { display: none; }
+        .sidebar { max-width: calc(100vw - 14px); }
+        .nav-link { width: 39px; }
+        .content { padding-inline: 9px; }
+      }
+      ::selection { background: rgba(240,90,103,.35); color: #fff; }
+      :focus-visible { outline: 2px solid #ff8e99; outline-offset: 3px; }
+      .crumb-brand { color: #ffadb6; font-weight: 720; letter-spacing: -.025em; }
+      .sidebar { border-color: rgba(238,244,255,.22); }
+      .brand-mark { transition: transform .2s ease, box-shadow .2s ease; }
+      .brand-mark:hover { transform: rotate(-8deg) scale(1.05); box-shadow: 0 0 30px rgba(240,90,103,.3); }
+      .nav-link { position: relative; }
+      .nav-link:hover { transform: translateY(-3px); }
+      .nav-link.active { box-shadow: inset 0 0 0 1px rgba(255,155,164,.05), 0 0 22px rgba(240,90,103,.08); }
+      .browser { transition: border-color .2s ease, box-shadow .2s ease; }
+      .browser:hover { border-color: rgba(231,239,255,.25); }
+      .tab.active { box-shadow: inset 0 1px rgba(255,255,255,.07); }
+      .address-wrap { box-shadow: inset 0 1px rgba(255,255,255,.025); }
+      .address-wrap input { min-width: 0; }
+      .hero {
+        isolation: isolate;
+        transition: border-color .2s ease, transform .2s ease;
+      }
+      .hero:hover { border-color: rgba(255,166,174,.27); }
+      .hero-planet:after { animation: orbit-drift 24s linear infinite; }
+      .site-card {
+        position: relative;
+        overflow: hidden;
+        min-height: 100px;
+      }
+      .site-card::after {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.045) 48%, transparent 76%);
+        content: "";
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .2s ease;
+      }
+      .site-card:hover::after { opacity: 1; }
+      .site-icon { box-shadow: inset 0 1px rgba(255,255,255,.07); }
+      .info-card { transition: border-color .2s ease, transform .2s ease; }
+      .info-card:hover { transform: translateY(-2px); border-color: rgba(235,241,255,.2); }
+      .section-head { margin-top: 31px; }
+      .section-head h2, .info-heading h3 { letter-spacing: -.025em; }
+      .weather-temp { color: #ffe3e5; }
+      .toast { border-color: rgba(255,157,167,.34); }
+      @keyframes orbit-drift { to { transform: rotate(336deg); } }
+      @media (max-width: 600px) {
+        .site-card { min-height: 78px; }
+        .section-head { margin-top: 24px; }
+        .hero-planet:after { animation-duration: 36s; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+      @media (min-width: 1100px) {
+        .content { padding-left: 320px; padding-right: 42px; }
+        .browser, .hero { max-width: 980px; }
+        .lower-grid {
+          position: fixed;
+          top: 57px;
+          left: 22px;
+          z-index: 2;
+          width: 270px;
+          grid-template-columns: 1fr;
+          gap: 12px;
+          margin: 0;
+        }
+        .info-card { min-height: 112px; padding: 16px 17px; border-radius: 16px; }
+        .weather-row { flex-wrap: wrap; row-gap: 6px; }
+        .weather-location { width: 100%; margin-left: 39px; }
+        footer { padding-bottom: 8px; }
+      }
+      @media (min-width: 1450px) {
+        .content { padding-left: 350px; padding-right: 72px; }
+        .lower-grid { left: 30px; width: 286px; }
+      }
+      @media (max-width: 1099px) {
+        .lower-grid { position: static; width: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="19" height="19" fill="none"><path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="18.8" cy="5.2" r="1.2" fill="currentColor"/></svg>
+          </div>
+          <div class="brand-name">star <span>hub</span></div>
+        </div>
+
+        <div class="side-label">Workspace</div>
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-link active" data-section="Home"><svg viewBox="0 0 24 24" fill="none"><path d="m3.5 10 8.5-7 8.5 7v9.5a1 1 0 0 1-1 1H4.5a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M9 20.5v-7h6v7" stroke="currentColor" stroke-width="1.6"/></svg><span class="nav-text">Home</span></button>
+          <button class="nav-link" data-section="Explore"><svg viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="m16 16 4.5 4.5M14 8l-1.6 4.4L8 14l1.6-4.4L14 8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="nav-text">Explore</span></button>
+          <button class="nav-link" data-section="Bookmarks"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span class="nav-text">Bookmarks</span></button>
+          <button class="nav-link" data-section="History"><svg viewBox="0 0 24 24" fill="none"><path d="M3.5 12a8.5 8.5 0 1 0 2.3-5.8L3.5 8.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M3.5 4.5v4h4M12 7v5l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="nav-text">History</span></button>
+        </nav>
+
+        <div class="side-label">Personalize</div>
+        <nav class="nav-list" aria-label="Personalize">
+          <button class="nav-link" data-section="Settings"><svg viewBox="0 0 24 24" fill="none"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.6"/><path d="m19.4 13.8 1.1.9-1.5 2.6-1.4-.5a7.8 7.8 0 0 1-1.7 1l-.2 1.5h-3l-.3-1.5a7.8 7.8 0 0 1-1.7-1l-1.4.5-1.5-2.6 1.1-.9a7.5 7.5 0 0 1 0-2l-1.1-.9 1.5-2.6 1.4.5a7.8 7.8 0 0 1 1.7-1l.3-1.5h3l.2 1.5a7.8 7.8 0 0 1 1.7 1l1.4-.5 1.5 2.6-1.1.9a7.5 7.5 0 0 1 0 2Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span class="nav-text">Settings</span></button>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="pro-card">
+            <div class="tiny-orbit"><svg viewBox="0 0 24 24" width="17" height="17" fill="none"><path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></div>
+            <strong>Your space, upgraded</strong>
+            <p>Make Star Hub feel a little more like you.</p>
+            <button type="button" data-toast="More ways to personalize your space are coming soon.">Explore themes</button>
+          </div>
+          <div class="profile">
+            <div class="avatar">A</div>
+            <div class="profile-copy"><div class="profile-name">Astral Explorer</div><div class="profile-tier">Free orbit</div></div>
+          </div>
+        </div>
+      </aside>
+
+      <main>
+        <header class="topbar">
+          <div class="breadcrumb"><span class="crumb-brand">Star Hub</span> <span aria-hidden="true">/</span> <strong id="current-section">Home</strong></div>
+          <div class="top-actions">
+            <div class="status"><span class="status-dot"></span> All systems normal</div>
+            <button class="icon-button" type="button" aria-label="Notifications" data-toast="You're all caught up."><svg viewBox="0 0 24 24" fill="none"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="icon-button" type="button" aria-label="Help" data-toast="Tip: enter a web address or search query in the browser bar."><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.2 1.2-1.8 1.5-1.8 3M12 17.5v.1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+          </div>
+        </header>
+
+        <div class="content">
+          <section class="browser" aria-label="Star Hub browser">
+            <div class="browser-tabs" id="browser-tabs" role="tablist" aria-label="Browser tabs">
+              <div class="tab active" role="tab" tabindex="0" aria-selected="true"><span style="color:#ffadb6">✦</span><span class="tab-title">New Tab</span><button class="tab-close" type="button" aria-label="Close tab">×</button></div>
+              <button class="new-tab" id="new-tab" type="button" aria-label="New tab">＋</button>
+            </div>
+            <form class="toolbar" id="browser-form">
+              <button class="browser-control" type="button" aria-label="Go back" id="back-button"><svg viewBox="0 0 24 24" fill="none"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="browser-control" type="button" aria-label="Go forward" id="forward-button"><svg viewBox="0 0 24 24" fill="none"><path d="m9.5 5 7 7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="browser-control" type="button" aria-label="Reload" id="reload-button"><svg viewBox="0 0 24 24" fill="none"><path d="M20 7v5h-5M4.6 9a7.5 7.5 0 0 1 12.6-2L20 12M4 17v-5h5m10.4 3a7.5 7.5 0 0 1-12.6 2L4 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <label class="address-wrap">
+                <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <input id="address" type="text" autocomplete="off" spellcheck="false" aria-label="Search or enter a web address" placeholder="Search or enter a web address" />
+                <span style="font-size:9px;color:#686a7c">⌘ K</span>
+              </label>
+              <button class="icon-button" id="bookmark-button" type="button" aria-label="Bookmark this page"><svg viewBox="0 0 24 24" fill="none"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4V4.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
+              <button class="icon-button" id="external-link-button" type="button" aria-label="Open in a new tab in your current browser" title="Open in your current browser (Opera if Star Hub is open in Opera)"><svg viewBox="0 0 24 24" fill="none"><path d="M13 5h6v6M19 5l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+            </form>
+            <div class="browser-content">
+              <div class="browser-greeting">
+                <div><h2>Your launchpad</h2><p>A little space to find your next place.</p></div>
+                <div class="clock" id="clock"></div>
+              </div>
+              <div class="browser-empty">
+                <div class="planet" aria-hidden="true"><span>✦</span></div>
+                <strong>The web is yours to explore</strong>
+                <p>Search for something new or enter a website above to get going.</p>
+                <div class="browser-note"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 4 6v5c0 5 3.4 8.5 8 10 4.6-1.5 8-5 8-10V6l-8-3Z" stroke="currentColor" stroke-width="1.5"/><path d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Browse right here — some sites may block embedding</div>
+              </div>
+              <section class="browser-library" id="browser-library" hidden aria-live="polite">
+                <div class="library-heading"><div><h2 id="library-title"></h2><p id="library-description"></p></div><button class="text-button" id="clear-library" type="button">Clear all</button></div>
+                <div class="library-list" id="library-list"></div>
+              </section>
+              <section class="browser-fallback" id="browser-fallback" hidden>
+                <h2>This site needs a full browser tab</h2>
+                <p>YouTube blocks playback inside embedded browser frames. It was opened in a new tab; use the button below if you closed it.</p>
+                <button id="fallback-open" type="button">Open YouTube in a browser tab</button>
+              </section>
+              <iframe id="browser-frame" title="Web page" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals" referrerpolicy="no-referrer"></iframe>
+            </div>
+          </section>
+
+          <section class="hero">
+            <div class="hero-copy">
+              <div class="eyebrow"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2.8 14.5 9.5 21.2 12l-6.7 2.5L12 21.2l-2.5-6.7L2.8 12l6.7-2.5L12 2.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg> Your personal universe</div>
+              <h1>Good things start<br />with <span>a little curiosity.</span></h1>
+              <p>Your favorite corners of the internet, all in one place. Where to today?</p>
+            </div>
+            <div class="hero-art" aria-hidden="true"><div class="hero-planet"></div><span class="hero-star one">✦</span><span class="hero-star two">✧</span></div>
+          </section>
+
+          <section>
+            <div class="section-head">
+              <div><h2>Quick launch</h2><p>Your gateways to the galaxy</p></div>
+              <button class="text-button" type="button" data-toast="You're viewing all your quick launch sites.">Manage shortcuts <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="sites">
+              <button class="site-card" type="button" data-url="https://www.youtube.com"><span class="site-icon"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="4" stroke="currentColor" stroke-width="1.6"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg></span><span class="site-meta"><strong>YouTube</strong><span>Watch something good</span></span></button>
+              <button class="site-card" type="button" data-url="https://www.reddit.com"><span class="site-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M7.5 13.5c1.2 1.4 2.7 2 4.5 2s3.3-.6 4.5-2M9 10h.01M15 10h.01M12 4l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5L10.5 8 12 4Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="site-meta"><strong>Reddit</strong><span>Find your community</span></span></button>
+              <button class="site-card" type="button" data-url="https://open.spotify.com"><span class="site-icon"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6"/><path d="M7.5 10c3.5-1 7.3-.5 9.4 1M8.2 13c2.8-.8 5.9-.3 7.7.7M9 15.7c2-.5 4.3-.2 5.7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span><span class="site-meta"><strong>Spotify</strong><span>Set the soundtrack</span></span></button>
+              <button class="site-card" type="button" data-url="https://www.wikipedia.org"><span class="site-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h4M3 19h4m10-14h4m-4 14h4M6 5l5 14m7-14-5 14M8.5 12h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="site-meta"><strong>Wikipedia</strong><span>Follow a thought</span></span></button>
+            </div>
+          </section>
+
+          <div class="lower-grid">
+            <section class="info-card">
+              <div class="info-heading"><h3>Recently explored</h3><span class="subtle-icon">⌁</span></div>
+              <div class="history-empty"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.5"/><path d="M12 7v5l3 2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span id="history-label">Your journey starts here.</span></div>
+            </section>
+            <section class="info-card">
+              <div class="info-heading"><h3>Space weather</h3><span class="subtle-icon">✧</span></div>
+              <div class="weather-row">
+                <span class="weather-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v2m0 14v2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M3 12h2m14 0h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/></svg></span>
+                <span class="weather-temp">Clear</span><span class="weather-desc">A good day to explore</span><span class="weather-location">Somewhere in the cosmos</span>
+              </div>
+            </section>
+          </div>
+
+          <footer><span>Made for curious minds <span style="color:#f47d88">✦</span></span><span class="footer-links"><a href="#" data-toast="Privacy details coming soon.">Privacy</a><a href="#" data-toast="Help is just a little further out.">Help center</a><a href="#" data-toast="Star Hub is ready for you.">About Star Hub</a></span></footer>
+        </div>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      const address = document.querySelector("#address");
+      const toast = document.querySelector("#toast");
+      const browserContent = document.querySelector(".browser-content");
+      const browserFrame = document.querySelector("#browser-frame");
+      const browserTabs = document.querySelector("#browser-tabs");
+      const browserLibrary = document.querySelector("#browser-library");
+      const libraryList = document.querySelector("#library-list");
+      const browserState = {
+        tabs: [{ id: 0, title: "New Tab", url: "", entries: [], index: -1 }],
+        activeTabId: 0,
+        nextTabId: 1,
+        library: "Bookmarks",
+        bookmarks: loadStoredList("star-hub-bookmarks"),
+        history: loadStoredList("star-hub-history")
+      };
+      let toastTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+      }
+
+      function loadStoredList(key) {
+        try {
+          const value = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(value) ? value : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveStoredList(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {
+          showToast("Browser storage is unavailable; this change won't persist.");
+        }
+      }
+
+      function activeTab() {
+        return browserState.tabs.find((tab) => tab.id === browserState.activeTabId);
+      }
+
+      function isYoutubeUrl(url) {
+        const host = new URL(url).hostname.toLowerCase();
+        return host === "youtube.com" || host.endsWith(".youtube.com");
+      }
+
+      function setBrowserView(view) {
+        browserContent.classList.toggle("browsing", view === "page");
+        browserContent.classList.toggle("library", view === "library");
+        browserContent.classList.toggle("fallback", view === "fallback");
+        browserLibrary.hidden = view !== "library";
+        document.querySelector("#browser-fallback").hidden = view !== "fallback";
+      }
+
+      function renderTabs() {
+        browserTabs.querySelectorAll(".tab").forEach((tabElement) => tabElement.remove());
+        const newTabButton = document.querySelector("#new-tab");
+
+        browserState.tabs.forEach((tab) => {
+          const tabElement = document.createElement("div");
+          tabElement.className = `tab${tab.id === browserState.activeTabId ? " active" : ""}`;
+          tabElement.setAttribute("role", "tab");
+          tabElement.setAttribute("aria-selected", String(tab.id === browserState.activeTabId));
+          tabElement.setAttribute("tabindex", tab.id === browserState.activeTabId ? "0" : "-1");
+
+          const icon = document.createElement("span");
+          icon.className = "tab-icon";
+          icon.textContent = "✦";
+          const title = document.createElement("span");
+          title.className = "tab-title";
+          title.textContent = tab.title;
+          const close = document.createElement("button");
+          close.className = "tab-close";
+          close.type = "button";
+          close.setAttribute("aria-label", `Close ${tab.title}`);
+          close.textContent = "×";
+          close.addEventListener("click", (event) => {
+            event.stopPropagation();
+            closeTab(tab.id);
+          });
+          tabElement.append(icon, title, close);
+          tabElement.addEventListener("click", () => activateTab(tab.id));
+          tabElement.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") activateTab(tab.id);
+          });
+          browserTabs.insertBefore(tabElement, newTabButton);
+        });
+      }
+
+      function activateTab(id) {
+        browserState.activeTabId = id;
+        const tab = activeTab();
+        renderTabs();
+        if (tab.url) {
+          address.value = tab.url;
+          if (isYoutubeUrl(tab.url)) {
+            setBrowserView("fallback");
+            browserFrame.src = "about:blank";
+          } else {
+            setBrowserView("page");
+            browserFrame.src = tab.url;
+          }
+        } else {
+          setBrowserView("home");
+          address.value = "";
+          browserFrame.src = "about:blank";
+        }
+      }
+
+      function createTab() {
+        const tab = {
+          id: browserState.nextTabId++,
+          title: "New Tab",
+          url: "",
+          entries: [],
+          index: -1
+        };
+        browserState.tabs.push(tab);
+        activateTab(tab.id);
+      }
+
+      function closeTab(id) {
+        const closingIndex = browserState.tabs.findIndex((tab) => tab.id === id);
+        if (closingIndex < 0) return;
+
+        if (browserState.tabs.length === 1) {
+          const onlyTab = browserState.tabs[0];
+          onlyTab.title = "New Tab";
+          onlyTab.url = "";
+          onlyTab.entries = [];
+          onlyTab.index = -1;
+          activateTab(onlyTab.id);
+          return;
+        }
+
+        browserState.tabs.splice(closingIndex, 1);
+        if (browserState.activeTabId === id) {
+          const nextTab = browserState.tabs[Math.min(closingIndex, browserState.tabs.length - 1)];
+          activateTab(nextTab.id);
+        } else {
+          renderTabs();
+        }
+      }
+
+      function renderLibrary() {
+        const isBookmarks = browserState.library === "Bookmarks";
+        const items = isBookmarks ? browserState.bookmarks : browserState.history;
+        document.querySelector("#library-title").textContent = isBookmarks ? "Bookmarks" : "Browsing history";
+        document.querySelector("#library-description").textContent = isBookmarks
+          ? "Your saved destinations on this device."
+          : "Pages you've opened in Star Hub on this device.";
+        document.querySelector("#clear-library").hidden = items.length === 0;
+        libraryList.replaceChildren();
+
+        if (!items.length) {
+          const empty = document.createElement("p");
+          empty.className = "browser-greeting";
+          empty.textContent = isBookmarks ? "No bookmarks yet. Save a page with the bookmark button." : "Your browsing history is empty.";
+          libraryList.append(empty);
+          return;
+        }
+
+        items.forEach((item) => {
+          const button = document.createElement("button");
+          button.className = "library-item";
+          button.type = "button";
+          const icon = document.createElement("span");
+          icon.className = "site-icon";
+          icon.textContent = isBookmarks ? "☆" : "↗";
+          const copy = document.createElement("span");
+          copy.className = "library-item-copy";
+          const title = document.createElement("strong");
+          title.textContent = item.title;
+          const url = document.createElement("span");
+          url.textContent = item.url;
+          copy.append(title, url);
+          button.append(icon, copy);
+          button.addEventListener("click", () => navigate(item.url));
+          libraryList.append(button);
+        });
+      }
+
+      function openLibrary(name) {
+        browserState.library = name;
+        setBrowserView("library");
+        browserFrame.src = "about:blank";
+        renderLibrary();
+      }
+
+      function recordHistory(url, title) {
+        browserState.history = [
+          { url, title, visitedAt: Date.now() },
+          ...browserState.history.filter((entry) => entry.url !== url)
+        ].slice(0, 100);
+        saveStoredList("star-hub-history", browserState.history);
+        document.querySelector("#history-label").textContent = title;
+      }
+
+      function navigate(value) {
+        const query = value.trim();
+        if (!query) {
+          address.focus();
+          return;
+        }
+
+        let destination = query;
+        if (/^youtube(?:\.com)?$/i.test(query)) {
+          destination = "https://www.youtube.com/";
+        } else if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(query)) {
+          if (/^(localhost(?::\d+)?|(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?)(?:\/|$)/i.test(query)) {
+            destination = `https://${query}`;
+          } else {
+            destination = `https://www.google.com/search?igu=1&q=${encodeURIComponent(query)}`;
+          }
+        }
+
+        let parsed;
+        try {
+          parsed = new URL(destination);
+          if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname) throw new Error("Unsupported address");
+        } catch {
+          showToast("Enter a valid website address or search query.");
+          return;
+        }
+
+        const tab = activeTab();
+        tab.entries.splice(tab.index + 1);
+        tab.entries.push(parsed.href);
+        tab.index = tab.entries.length - 1;
+        tab.url = parsed.href;
+        tab.title = parsed.hostname;
+        address.value = parsed.href;
+        if (isYoutubeUrl(parsed.href)) {
+          setBrowserView("fallback");
+          browserFrame.src = "about:blank";
+          window.open(parsed.href, "_blank", "noopener,noreferrer");
+          showToast("YouTube opened in a new tab because it blocks embedded playback.");
+        } else {
+          setBrowserView("page");
+          browserFrame.src = parsed.href;
+          showToast(`Loading ${parsed.hostname}. Some websites block embedding.`);
+        }
+        renderTabs();
+        recordHistory(parsed.href, parsed.hostname);
+      }
+
+      function navigateHistory(nextIndex) {
+        const tab = activeTab();
+        if (nextIndex < 0 || nextIndex >= tab.entries.length) return;
+        tab.index = nextIndex;
+        tab.url = tab.entries[tab.index];
+        address.value = tab.url;
+        if (isYoutubeUrl(tab.url)) {
+          setBrowserView("fallback");
+          browserFrame.src = "about:blank";
+        } else {
+          setBrowserView("page");
+          browserFrame.src = tab.url;
+        }
+        renderTabs();
+      }
+
+      function saveBookmark() {
+        const tab = activeTab();
+        if (!tab.url) {
+          showToast("Open a page before bookmarking it.");
+          return;
+        }
+        if (browserState.bookmarks.some((item) => item.url === tab.url)) {
+          showToast("This page is already bookmarked.");
+          return;
+        }
+        browserState.bookmarks.unshift({ title: tab.title, url: tab.url });
+        saveStoredList("star-hub-bookmarks", browserState.bookmarks);
+        showToast("Page added to bookmarks.");
+      }
+
+      document.querySelector("#browser-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        navigate(address.value);
+      });
+
+      browserTabs.addEventListener("click", (event) => {
+        if (event.target.closest("#new-tab")) createTab();
+      });
+
+      document.querySelectorAll("[data-url]").forEach((button) => {
+        button.addEventListener("click", () => navigate(button.dataset.url));
+      });
+
+      document.querySelectorAll("[data-toast]").forEach((button) => {
+        button.addEventListener("click", (event) => {
+          event.preventDefault();
+          showToast(button.dataset.toast);
+        });
+      });
+
+      document.querySelectorAll(".nav-link").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".nav-link").forEach((link) => link.classList.remove("active"));
+          button.classList.add("active");
+          const section = button.dataset.section;
+          document.querySelector("#current-section").textContent = section;
+          if (section === "Bookmarks" || section === "History") {
+            openLibrary(section);
+          } else if (section === "Home") {
+            activateTab(browserState.activeTabId);
+          } else {
+            showToast(`${section} is ready to explore.`);
+          }
+        });
+      });
+
+      document.querySelector("#bookmark-button").addEventListener("click", saveBookmark);
+      document.querySelector("#external-link-button").addEventListener("click", () => {
+        const tab = activeTab();
+        if (!tab.url) {
+          showToast("Open a page before launching it in a new browser tab.");
+          return;
+        }
+        window.open(tab.url, "_blank", "noopener,noreferrer");
+        showToast(/OPR\/|Opera/i.test(navigator.userAgent)
+          ? "Opened in Opera."
+          : "Opened in your current browser. Open Star Hub in Opera to use Opera.");
+      });
+      document.querySelector("#fallback-open").addEventListener("click", () => {
+        const tab = activeTab();
+        if (tab.url && isYoutubeUrl(tab.url)) {
+          window.open(tab.url, "_blank", "noopener,noreferrer");
+        }
+      });
+      document.querySelector("#clear-library").addEventListener("click", () => {
+        if (browserState.library === "Bookmarks") {
+          browserState.bookmarks = [];
+          saveStoredList("star-hub-bookmarks", browserState.bookmarks);
+        } else {
+          browserState.history = [];
+          saveStoredList("star-hub-history", browserState.history);
+        }
+        renderLibrary();
+      });
+
+      document.querySelector("#back-button").addEventListener("click", () => navigateHistory(activeTab().index - 1));
+      document.querySelector("#forward-button").addEventListener("click", () => navigateHistory(activeTab().index + 1));
+      document.querySelector("#reload-button").addEventListener("click", () => {
+        const tab = activeTab();
+        if (tab.url) browserFrame.src = tab.url;
+        else showToast("Launchpad refreshed.");
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.metaKey || event.ctrlKey) && ["k", "l"].includes(event.key.toLowerCase())) {
+          event.preventDefault();
+          address.focus();
+          address.select();
+        }
+      });
+
+      function updateClock() {
+        document.querySelector("#clock").textContent = new Intl.DateTimeFormat(undefined, {
+          weekday: "short", hour: "numeric", minute: "2-digit"
+        }).format(new Date());
+      }
+      updateClock();
+      setInterval(updateClock, 30000);
+    </script>
+  </body>
+</html>
